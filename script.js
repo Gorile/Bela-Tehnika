@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loginBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        showLoginView(); // Uvek otvara prvo ekran za prijavu[cite: 1]
+        showLoginView(); // Uvek otvara prvo ekran za prijavu
         loginModal.classList.add('active');
         navMenu.classList.remove('active');
         resetHamburgerIcon();
@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
    KONTAKT STRANICA - INTERAKTIVNA MAPA
    ================================================== */
 
-   const contactLocations = [
+const contactLocations = [
     {
         city: "Beograd",
         address: "Bulevar kralja Aleksandra 100, Beograd",
@@ -170,7 +170,6 @@ let contactMap = null;
 let contactMarkers = [];
 
 function initializeContactMap() {
-
     const mapElement = document.getElementById("contactMap");
 
     if (!mapElement || typeof L === "undefined" || contactMap) {
@@ -191,7 +190,6 @@ function initializeContactMap() {
     ).addTo(contactMap);
 
     contactLocations.forEach((location, index) => {
-
         const marker = L.marker([
             location.lat,
             location.lng
@@ -206,7 +204,6 @@ function initializeContactMap() {
         });
 
         contactMarkers.push(marker);
-
     });
 
     contactMarkers[0].openPopup();
@@ -216,7 +213,6 @@ function initializeContactMap() {
 // IZBOR POSLOVNICE
 
 function selectContactLocation(index, moveMap = true) {
-
     const location = contactLocations[index];
 
     if (!location) return;
@@ -251,16 +247,12 @@ function selectContactLocation(index, moveMap = true) {
 // POKRETANJE MAPE
 
 if (document.readyState === "loading") {
-
     document.addEventListener(
         "DOMContentLoaded",
         initializeContactMap
     );
-
 } else {
-
     initializeContactMap();
-
 }
 
 
@@ -269,17 +261,11 @@ if (document.readyState === "loading") {
 const contactForm = document.getElementById("contactMessageForm");
 
 if (contactForm) {
-
     contactForm.addEventListener("submit", function(event) {
-
         event.preventDefault();
-
         alert("Hvala na poruci! Uspešno ste popunili kontakt formu.");
-
         contactForm.reset();
-
     });
-
 }
 
 
@@ -355,17 +341,25 @@ document.addEventListener('DOMContentLoaded', () => {
     // ELEMENTI
 
     const catalog = document.getElementById("btProductCatalog");
-
     const cartModal = document.getElementById("cartModal");
-
     const cartButton = document.getElementById("cartBtn");
 
     if (!catalog || !cartModal || !cartButton) return;
 
 
-    // KORPA
+    // KORPA (sinhronizovana sa localStorage)
 
-    let btCart = [];
+    let btCart = JSON.parse(localStorage.getItem('bt_cart') || '[]');
+
+
+    // POMOĆNA FUNKCIJA ZA SLUG / ID
+
+    function btToSlug(name) {
+        return name
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/(^-|-$)/g, '');
+    }
 
 
     // FORMATIRANJE CENA
@@ -378,311 +372,205 @@ document.addEventListener('DOMContentLoaded', () => {
     // PRIKAZ PROIZVODA
 
     function btRenderProducts() {
-
         catalog.innerHTML = btCategories.map((category, categoryIndex) => `
-
             <section class="bt-product-category">
-
                 <div class="bt-category-heading">
-
                     <div>
                         <h2>${category.name}</h2>
                         <p>${category.description}</p>
                     </div>
-
                     <span class="bt-category-new">NOVO</span>
-
                 </div>
 
                 <div class="bt-product-grid">
-
                     ${category.products.map((product, productIndex) => `
-
-                        <article class="bt-product-card">
-
-                            <div class="bt-product-image"
-                                 style="background:${category.color}">
-
-                                <span class="bt-product-badge">
-                                    Novo #${productIndex + 1}
-                                </span>
-
-                                <img
-                                    src="${product[2]}"
-                                    alt="${product[0]}"
-                                    loading="lazy"
-                                >
-
+                        <article class="bt-product-card" data-slug="${btToSlug(product[0])}">
+                            <div class="bt-product-image" style="background:${category.color}">
+                                <span class="bt-product-badge">Novo #${productIndex + 1}</span>
+                                <img src="${product[2]}" alt="${product[0]}" loading="lazy">
                             </div>
 
                             <div class="bt-product-info">
-
-                                <span class="bt-product-type">
-                                    ${category.name.toUpperCase()}
-                                </span>
-
-                                <h3 class="bt-product-name">
-                                    ${product[0]}
-                                </h3>
-
+                                <span class="bt-product-type">${category.name.toUpperCase()}</span>
+                                <h3 class="bt-product-name">${product[0]}</h3>
                                 <div class="bt-product-bottom">
-
                                     <span class="bt-product-price">
                                         ${btFormatPrice(product[1])}
                                         <small>RSD</small>
                                     </span>
-
                                     <button
+                                        type="button"
                                         class="bt-add-cart"
                                         data-category="${categoryIndex}"
                                         data-product="${productIndex}"
                                         aria-label="Dodaj u korpu">
-
                                         <i class="fa-solid fa-cart-shopping"></i>
-
                                     </button>
-
                                 </div>
-
                             </div>
-
                         </article>
-
                     `).join("")}
-
                 </div>
-
             </section>
-
         `).join("");
-
     }
 
 
     // DODAVANJE U KORPU
 
     function btAddToCart(categoryIndex, productIndex) {
-
         const product = btCategories[categoryIndex].products[productIndex];
-
         const existing = btCart.find(item => item.name === product[0]);
 
         if (existing) {
-
             existing.quantity++;
-
         } else {
-
             btCart.push({
                 name: product[0],
                 price: product[1],
                 quantity: 1
             });
-
         }
 
         btUpdateCart();
-
         btNotification(product[0]);
-
     }
 
 
     // UKLANJANJE IZ KORPE
 
     function btRemoveFromCart(index) {
-
         btCart.splice(index, 1);
-
         btUpdateCart();
-
     }
 
 
     // AŽURIRANJE POSTOJEĆE KORPE
 
     function btUpdateCart() {
+        localStorage.setItem('bt_cart', JSON.stringify(btCart));
 
         const cartBody = cartModal.querySelector(".modal-body");
-
         const cartFooter = cartModal.querySelector(".modal-footer");
 
-        const total = btCart.reduce(
-            (sum, item) => sum + item.price * item.quantity,
-            0
-        );
-
-        const count = btCart.reduce(
-            (sum, item) => sum + item.quantity,
-            0
-        );
-
-
-        // Broj proizvoda u navigaciji
+        const total = btCart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        const count = btCart.reduce((sum, item) => sum + item.quantity, 0);
 
         cartButton.textContent = `Korpa (${count})`;
 
-
-        // Ako je korpa prazna
-
         if (btCart.length === 0) {
-
             cartBody.className = "modal-body empty-cart";
-
             cartBody.innerHTML = `
                 <p class="empty-title">Korpa je prazna</p>
-
-                <p class="empty-text">
-                    Dodajte proizvode u korpu i oni će se pojaviti ovde.
-                </p>
+                <p class="empty-text">Dodajte proizvode u korpu i oni će se pojaviti ovde.</p>
             `;
-
         } else {
-
             cartBody.className = "modal-body";
-
             cartBody.innerHTML = `
-
                 <div class="bt-existing-cart">
-
                     ${btCart.map((item, index) => `
-
                         <div class="bt-existing-cart-item">
-
                             <div>
-
                                 <h3>${item.name}</h3>
-
-                                <p>
-                                    ${btFormatPrice(item.price)} RSD
-                                </p>
-
-                                <span>
-                                    Količina: ${item.quantity}
-                                </span>
-
+                                <p>${btFormatPrice(item.price)} RSD</p>
+                                <span>Količina: ${item.quantity}</span>
                             </div>
-
                             <button
+                                type="button"
                                 class="bt-remove-cart-item"
                                 data-index="${index}"
                                 aria-label="Ukloni proizvod">
-
                                 <i class="fa-solid fa-trash"></i>
-
                             </button>
-
                         </div>
-
                     `).join("")}
-
                 </div>
-
             `;
-
         }
-
-
-        // Ukupna cena
 
         let totalElement = document.getElementById("btCartTotal");
-
-        if (!totalElement) {
-
+        if (!totalElement && cartFooter) {
             totalElement = document.createElement("div");
-
             totalElement.id = "btCartTotal";
-
-            cartFooter.insertBefore(
-                totalElement,
-                cartFooter.firstChild
-            );
-
+            cartFooter.insertBefore(totalElement, cartFooter.firstChild);
         }
 
-        totalElement.innerHTML = `
-            <strong>Ukupno:</strong>
-            <span>${btFormatPrice(total)} RSD</span>
-        `;
-
-        totalElement.style.display =
-            btCart.length > 0 ? "flex" : "none";
-
+        if (totalElement) {
+            totalElement.innerHTML = `
+                <strong>Ukupno:</strong>
+                <span>${btFormatPrice(total)} RSD</span>
+            `;
+            totalElement.style.display = btCart.length > 0 ? "flex" : "none";
+        }
     }
 
 
     // OBAVEŠTENJE O DODAVANJU
 
     function btNotification(productName) {
-
         let notification = document.getElementById("btCartNotification");
-
         if (!notification) {
-
             notification = document.createElement("div");
-
             notification.id = "btCartNotification";
-
             notification.className = "bt-cart-notification";
-
             document.body.appendChild(notification);
-
         }
 
         notification.innerHTML = `
             <i class="fa-solid fa-circle-check"></i>
             ${productName} je dodat u korpu!
         `;
-
         notification.classList.add("bt-show");
 
         clearTimeout(window.btNotificationTimer);
-
         window.btNotificationTimer = setTimeout(() => {
-
             notification.classList.remove("bt-show");
-
         }, 2500);
-
     }
 
 
-    // KLIK NA DODAVANJE PROIZVODA
+    // KLIK NA DODAVANJE PROIZVODA ILI OTVARANJE STRANICE PROIZVODA
 
-    catalog.addEventListener("click", function(event) {
-
+    catalog.addEventListener("click", (event) => {
         const button = event.target.closest(".bt-add-cart");
+        if (button) {
+            const categoryIndex = Number(button.dataset.category);
+            const productIndex = Number(button.dataset.product);
+            btAddToCart(categoryIndex, productIndex);
+            return;
+        }
 
-        if (!button) return;
+        const card = event.target.closest(".bt-product-card");
+        if (!card) return;
 
-        const categoryIndex = Number(button.dataset.category);
+        const nameEl = card.querySelector(".bt-product-name");
+        const slug = card.dataset.slug || (nameEl ? btToSlug(nameEl.textContent.trim()) : "");
+        if (!slug) return;
 
-        const productIndex = Number(button.dataset.product);
-
-        btAddToCart(categoryIndex, productIndex);
-
+        window.location.href = `proizvod.html?id=${encodeURIComponent(slug)}`;
     });
 
 
     // KLIK NA UKLANJANJE PROIZVODA
 
-    cartModal.addEventListener("click", function(event) {
-
+    cartModal.addEventListener("click", (event) => {
         const button = event.target.closest(".bt-remove-cart-item");
-
         if (!button) return;
-
         const index = Number(button.dataset.index);
-
         btRemoveFromCart(index);
+    });
 
+
+    // OSVEŽI KORPU PO POVRATKU NA STRANICU
+
+    window.addEventListener('pageshow', () => {
+        btCart = JSON.parse(localStorage.getItem('bt_cart') || '[]');
+        btUpdateCart();
     });
 
 
     // POKRETANJE SISTEMA
 
     btRenderProducts();
-
     btUpdateCart();
-
 });

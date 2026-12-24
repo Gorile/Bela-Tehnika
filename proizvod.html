@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalji proizvoda | BelaTehnika</title>
+    <link rel="stylesheet" href="proizvod.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- NAVIGACIJSKA TRAKA -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">BelaTehnika</a>
+
+            <button class="hamburger-btn" id="hamburgerBtn" aria-label="Meni">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="nav-menu" id="navMenu">
+                <ul class="nav-links">
+                    <li class="dropdown">
+                        <button class="dropdown-btn" id="categoriesBtn">
+                            Kategorije <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-content" id="dropdownMenu">
+                            <a href="najnoviji.html">Frižideri</a>
+                            <a href="najnoviji.html">Zamrzivači</a>
+                            <a href="najnoviji.html">Šporeti</a>
+                            <a href="najnoviji.html">Aspiratori</a>
+                            <a href="najnoviji.html">Mašine za pranje veša</a>
+                            <a href="najnoviji.html">Mašine za sušenje veša</a>
+                            <a href="najnoviji.html">Kombinovane mašine</a>
+                            <a href="najnoviji.html">Klima uređaji</a>
+                            <a href="najnoviji.html">Pokretne klime</a>
+                            <a href="najnoviji.html">Radijatori i konvektori</a>
+                            <a href="najnoviji.html">Bojleri</a>
+                            <a href="najnoviji.html">Mali kućni aparati</a>
+                        </div>
+                    </li>
+
+                    <li><a href="index.html">Početna</a></li>
+                    <li><a href="najnoviji.html">Top sellers</a></li>
+                    <li><a href="najnoviji.html">Svi proizvodi</a></li>
+                    <li><a href="#" id="cartBtn">Korpa</a></li>
+                    <li><a href="#" id="loginBtn">Prijava</a></li>
+                </ul>
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" placeholder="Pretraži...">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MODAL ZA KORPU -->
+    <div class="modal" id="cartModal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="close-btn" id="closeCart">&times;</button>
+            <div class="modal-header">
+                <div class="cart-icon-title">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>BelaTehnika</span>
+                </div>
+                <h2>Vaša korpa</h2>
+            </div>
+            <div class="modal-body empty-cart">
+                <p class="empty-title">Korpa je prazna</p>
+                <p class="empty-text">Dodajte proizvode u korpu i oni će se pojaviti ovde.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary btn-full" id="continueShopping">Nastavi kupovinu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ZA PRIJAVU -->
+    <div class="modal" id="loginModal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="close-btn" id="closeLogin">&times;</button>
+            <div class="modal-header auth-header">
+                <span class="brand-subtext">BelaTehnika</span>
+                <h2>Prijavite se</h2>
+                <p class="sub-heading">Unesite svoje podatke za pristup nalogu.</p>
+            </div>
+            <form class="modal-body form-group" id="loginForm">
+                <div class="input-field">
+                    <label for="email">Email adresa</label>
+                    <input type="email" id="email" placeholder="me@primer.com" required>
+                </div>
+                <div class="input-field">
+                    <label for="password">Lozinka</label>
+                    <input type="password" id="password" placeholder="Unesite lozinku" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full margin-top">Prijava</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- STRANICA DETALJA PROIZVODA -->
+    <main class="pd-page">
+        <div class="pd-container">
+            <a href="najnoviji.html" class="pd-back" id="pdBackLink">
+                <i class="fa-solid fa-arrow-left"></i> Nazad na proizvode
+            </a>
+
+            <section class="pd-shell">
+                <div class="pd-grid">
+                    <!-- Leva kartica -->
+                    <div class="pd-card">
+                        <div class="pd-media" id="pdMedia">
+                            <img id="pdImage" src="" alt="">
+                        </div>
+                        <div class="pd-card-body">
+                            <span class="pd-category" id="pdCategory"></span>
+                            <h1 class="pd-title" id="pdTitle"></h1>
+                            <div class="pd-price">
+                                <span id="pdPrice"></span>
+                                <small>RSD</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Desni panel specifikacija -->
+                    <aside class="pd-specs-card">
+                        <span class="pd-specs-eyebrow">DETALJI PROIZVODA</span>
+                        <h2>Specifikacije</h2>
+
+                        <dl class="pd-specs-list">
+                            <div>
+                                <dt>Proizvođač</dt>
+                                <dd id="pdBrand"></dd>
+                            </div>
+                            <div>
+                                <dt>Model</dt>
+                                <dd id="pdModel"></dd>
+                            </div>
+                            <div>
+                                <dt>Kategorija</dt>
+                                <dd id="pdSpecCategory"></dd>
+                            </div>
+                            <div>
+                                <dt>Stanje</dt>
+                                <dd id="pdCondition"></dd>
+                            </div>
+                        </dl>
+
+                        <div class="pd-stock-box">
+                            <strong>Dostupno za kupovinu</strong>
+                            <p>Dodajte proizvod u korpu i nastavite kupovinu.</p>
+                        </div>
+                    </aside>
+                </div>
+
+                <div class="pd-footer-action">
+                    <button type="button" class="pd-add-btn" id="pdAddToCart">
+                        Dodaj u korpu
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">BelaTehnika</a>
+                <span>Since 2026.</span>
+            </div>
+            <div class="footer-right">
+                <nav class="footer-links">
+                    <a href="#">Pravila privatnosti</a>
+                    <a href="#">Pravila o reklamaciji</a>
+                    <a href="kontakt.html">Kontakt</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+
+    <script src="katalog.js"></script>
+    <script src="proizvod.js"></script>
+</body>
+</html>

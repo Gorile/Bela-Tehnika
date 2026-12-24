@@ -148,6 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const bestsellers = [
         {
             id: 1,
+            slug: "bosch-wan28266by",
             rank: 1,
             badge: "Najprodavaniji",
             category: "Veš mašine",
@@ -158,6 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         {
             id: 2,
+            slug: "samsung-rb34c600esa",
             rank: 2,
             badge: null,
             category: "Frižideri",
@@ -168,6 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         {
             id: 3,
+            slug: "gorenje-gks6c70wf",
             rank: 3,
             badge: null,
             category: "Šporeti",
@@ -178,6 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         {
             id: 4,
+            slug: "bosch-sms4hvi45e",
             rank: 4,
             badge: null,
             category: "Mašine za sudove",
@@ -188,6 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         {
             id: 5,
+            slug: "gorenje-nrk6192axl4",
             rank: 5,
             badge: null,
             category: "Frižideri",
@@ -198,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         {
             id: 6,
+            slug: "beko-rfsa240m43wn",
             rank: 6,
             badge: null,
             category: "Zamrzivači",
@@ -208,6 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         {
             id: 7,
+            slug: "samsung-ww80t554daw",
             rank: 7,
             badge: null,
             category: "Veš mašine",
@@ -218,6 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         {
             id: 8,
+            slug: "beko-fse62110dw",
             rank: 8,
             badge: null,
             category: "Šporeti",
@@ -237,7 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sortSelect = document.getElementById('bsSortSelect');
     const allProductsBtn = document.getElementById('allProductsBtn');
 
-    let cart = [];
+    let cart = JSON.parse(localStorage.getItem('bt_cart') || '[]');
 
     function formatPrice(price) {
         return price.toLocaleString('sr-RS');
@@ -278,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         grid.innerHTML = items.map((item) => `
-            <article class="bs-card">
+            <article class="bs-card" data-slug="${item.slug}">
                 <div class="bs-media" style="background:${item.bg}">
                     <span class="bs-rank">${item.rank}</span>
                     ${item.badge ? `<span class="bs-badge-top">${item.badge}</span>` : ''}
@@ -313,6 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateCart() {
+        localStorage.setItem('bt_cart', JSON.stringify(cart));
         if (!cartModal || !cartBtn) return;
         const cartBody = cartModal.querySelector('.modal-body');
         const cartFooter = cartModal.querySelector('.modal-footer');
@@ -413,26 +422,48 @@ document.addEventListener('DOMContentLoaded', () => {
         renderBestsellers();
     });
 
+    // Klik na korpu dodaje u korpu, klik na karticu otvara stranicu proizvoda
     grid?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.bs-cart-btn');
-        if (!btn) return;
-        const product = bestsellers.find((p) => p.id === Number(btn.dataset.id));
-        if (!product) return;
-
-        const existing = cart.find((c) => c.name === product.name);
-        if (existing) {
-            existing.quantity += 1;
-        } else {
-            cart.push({ name: product.name, price: product.price, quantity: 1 });
+        const cartBtnClicked = e.target.closest('.bs-cart-btn');
+        if (cartBtnClicked) {
+            const product = bestsellers.find((p) => p.id === Number(cartBtnClicked.dataset.id));
+            if (product) {
+                const existing = cart.find((c) => c.name === product.name);
+                if (existing) existing.quantity += 1;
+                else cart.push({ name: product.name, price: product.price, quantity: 1 });
+                updateCart();
+                showNotification(product.name);
+            }
+            return;
         }
-        updateCart();
-        showNotification(product.name);
+
+        const card = e.target.closest('.bs-card');
+        if (!card) return;
+
+        const productName = card.querySelector('.bs-title')?.textContent?.trim();
+        const slug =
+            card.dataset.slug ||
+            (productName
+                ? productName
+                      .toLowerCase()
+                      .replace(/[^a-z0-9]+/g, '-')
+                      .replace(/(^-|-$)/g, '')
+                : '');
+
+        if (!slug) return;
+        window.location.href = `proizvod.html?id=${encodeURIComponent(slug)}`;
     });
 
     cartModal?.addEventListener('click', (e) => {
         const btn = e.target.closest('.bt-remove-cart-item');
         if (!btn) return;
         cart.splice(Number(btn.dataset.index), 1);
+        updateCart();
+    });
+
+    // Osveži korpu ako se vratiš nazad sa proizvod.html (bfcache)
+    window.addEventListener('pageshow', () => {
+        cart = JSON.parse(localStorage.getItem('bt_cart') || '[]');
         updateCart();
     });
 
